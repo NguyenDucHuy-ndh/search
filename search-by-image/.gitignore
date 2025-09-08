@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python notebooks
+.ipynb_checkpoints/
+
+# Local uploads and caches
+uploads/
+
+# Environment variables
+.env
+
+# Large model files and images
+models/clip/model.safetensors
+models/features/resnet_features.pkl
+*.jpg
+*.png

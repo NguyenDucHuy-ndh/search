@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kết quả tìm kiếm</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 1rem;
+        background: #f6f7fb;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.6rem 1rem;
+        background: #e3f2fd;
+        color: #1976d2;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: 600;
+      }
+      .header {
+        display: flex;
+        gap: 1rem;
+        background: #fff;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+      .header img {
+        width: 200px;
+        height: auto;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #fafafa;
+      }
+      .providers {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .card {
+        background: #fff;
+        padding: 1rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+      .item {
+        display: flex;
+        gap: 0.6rem;
+        margin: 0.65rem 0;
+      }
+      .item img {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #fafafa;
+      }
+      .price {
+        color: #2e7d32;
+        font-weight: 600;
+      }
+      .score {
+        color: #555;
+        font-size: 0.85rem;
+      }
+      .toolbar {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        margin: 0.6rem 0;
+        flex-wrap: wrap;
+      }
+      .muted {
+        color: #777;
+        font-size: 0.85rem;
+      }
+      select {
+        padding: 0.4rem;
+      }
+      h3 {
+        margin: 0.3rem 0 0.6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a class="btn" href="/">← Tìm ảnh khác</a>
+      <div class="header" style="margin-top: 1rem">
+        <img
+          src="{{ url_for('uploaded_file', filename=processed_filename) }}"
+          alt="input"
+        />
+        <div class="meta">
+          <h2>Ảnh đã xử lý</h2>
+          <p><strong>Caption:</strong> {{ caption or '—' }}</p>
+          <p><strong>Từ khóa (Gemini):</strong> {{ keywords or '—' }}</p>
+          <p><strong>Từ khóa sử dụng:</strong> <em>{{ search_term }}</em></p>
+          <div class="toolbar">
+            <span class="muted">Sắp xếp ban đầu:</span>
+            <strong>
+              {% if sort_by == 'price_asc' %}Giá tăng dần {% elif sort_by ==
+              'price_desc' %}Giá giảm dần {% elif sort_by == 'rating_desc'
+              %}Đánh giá cao nhất {% elif sort_by == 'rating_asc' %}Đánh giá
+              thấp nhất {% else %}Độ tương đồng{% endif %}
+            </strong>
+            <span class="muted">(Top {{ top_k }})</span>
+          </div>
+          <div class="toolbar">
+            <label for="clientSort" class="muted"
+              >Đổi sắp xếp trên trang:</label
+            >
+            <select id="clientSort">
+              <option value="similarity" selected>Độ tương đồng</option>
+              <option value="price_asc">Giá tăng dần</option>
+              <option value="price_desc">Giá giảm dần</option>
+              <option value="rating_desc">Đánh giá cao nhất</option>
+              <option value="rating_asc">Đánh giá thấp nhất</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="providers">
+        {% for provider in providers %}
+        <div class="card provider-card">
+          <h3>{{ provider.name }}</h3>
+          {% if provider.results %} {% for r in provider.results %}
+          <div
+            class="item"
+            data-score="{{ '%.6f'|format(r.score) if r.score is not none else '0' }}"
+            data-price="{{ r.price_value if r.price_value is not none else -1 }}"
+            data-rating="{{ '%.3f'|format(r.rating) if r.rating is not none else -1 }}"
+          >
+            <img src="{{ r.img_url }}" alt="{{ r.name }}" />
+            <div class="info">
+              <div><a href="{{ r.link }}" target="_blank">{{ r.name }}</a></div>
+              <div class="price">{{ r.price or '—' }}</div>
+              <div class="score">
+                Sim: {{ '%.3f'|format(r.score) if r.score is not none else '—'
+                }} {% if r.rating is not none %} • ⭐ {{ '%.1f'|format(r.rating)
+                }}/5{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %} {% else %}
+          <p class="muted">Không có kết quả.</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <script>
+      const sorter = document.getElementById("clientSort");
+      sorter?.addEventListener("change", () => {
+        const mode = sorter.value;
+        document.querySelectorAll(".provider-card").forEach((card) => {
+          const items = Array.from(card.querySelectorAll(".item"));
+          items.sort((a, b) => {
+            const scoreA = parseFloat(a.dataset.score || "0");
+            const scoreB = parseFloat(b.dataset.score || "0");
+            const priceA = parseInt(a.dataset.price || "-1", 10);
+            const priceB = parseInt(b.dataset.price || "-1", 10);
+            const ratingA = parseFloat(a.dataset.rating || "-1");
+            const ratingB = parseFloat(b.dataset.rating || "-1");
+
+            if (mode === "price_asc") {
+              const pa = priceA >= 0 ? priceA : Number.POSITIVE_INFINITY;
+              const pb = priceB >= 0 ? priceB : Number.POSITIVE_INFINITY;
+              if (pa !== pb) return pa - pb;
+              return scoreB - scoreA;
+            } else if (mode === "price_desc") {
+              const pa = priceA >= 0 ? priceA : -1;
+              const pb = priceB >= 0 ? priceB : -1;
+              if (pa !== pb) return pb - pa;
+              return scoreB - scoreA;
+            } else if (mode === "rating_desc") {
+              const ra = ratingA >= 0 ? ratingA : -1;
+              const rb = ratingB >= 0 ? ratingB : -1;
+              if (ra !== rb) return rb - ra;
+              return scoreB - scoreA;
+            } else if (mode === "rating_asc") {
+              const ra = ratingA >= 0 ? ratingA : Number.POSITIVE_INFINITY;
+              const rb = ratingB >= 0 ? ratingB : Number.POSITIVE_INFINITY;
+              if (ra !== rb) return ra - rb;
+              return scoreB - scoreA;
+            } else {
+              return scoreB - scoreA; // similarity desc
+            }
+          });
+          items.forEach((el) => card.appendChild(el));
+        });
+      });
+    </script>
+  </body>
+</html>

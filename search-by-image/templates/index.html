@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tìm kiếm bằng ảnh</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 2rem;
+        background: #f6f7fb;
+      }
+      .card {
+        max-width: 720px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+      .row {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+      }
+      .row > * {
+        flex: 1;
+      }
+      .btn {
+        background: #1976d2;
+        color: #fff;
+        border: 0;
+        padding: 0.8rem 1.2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .hint {
+        color: #555;
+        font-size: 0.85rem;
+        margin-top: 0.6rem;
+      }
+      select,
+      input[type="file"] {
+        padding: 0.55rem;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.85);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .spinner {
+        width: 64px;
+        height: 64px;
+        border: 6px solid #d9e3f0;
+        border-top-color: #1976d2;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        margin-top: 1rem;
+        color: #1976d2;
+        font-weight: 600;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Tìm kiếm sản phẩm bằng ảnh</h2>
+      <form
+        id="searchForm"
+        action="/search"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        <div class="row" style="margin-top: 1rem">
+          <input
+            type="file"
+            name="image"
+            accept=".png,.jpg,.jpeg,.webp"
+            required
+          />
+          <select name="sort_by">
+            <option value="similarity" selected>Độ tương đồng</option>
+            <option value="price_asc">Giá tăng dần</option>
+            <option value="price_desc">Giá giảm dần</option>
+            <option value="rating_desc">Đánh giá cao nhất</option>
+            <option value="rating_asc">Đánh giá thấp nhất</option>
+          </select>
+          <button class="btn" type="submit">Tìm kiếm</button>
+        </div>
+        <div class="hint">
+          Chọn ảnh và tiêu chí sắp xếp (độ tương đồng / giá / đánh giá).
+        </div>
+      </form>
+    </div>
+    <div class="overlay" id="loading">
+      <div class="stack">
+        <div class="spinner"></div>
+        <div class="loading-text">Đang tìm kiếm, vui lòng chờ...</div>
+      </div>
+    </div>
+    <script>
+      document.getElementById("searchForm").addEventListener("submit", () => {
+        document.getElementById("loading").style.display = "flex";
+      });
+    </script>
+  </body>
+</html>
